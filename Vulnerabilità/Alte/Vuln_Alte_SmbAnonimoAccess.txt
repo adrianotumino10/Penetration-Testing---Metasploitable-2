@@ -1,0 +1,103 @@
+# Vulnerabilità: Accesso Anonimo SMB
+
+## 📊 Dettagli Tecnici
+
+| Attributo | Valore |
+|-----------|---------|
+| **Gravità** | Alta |
+| **Servizio** | Samba 3.0.20-Debian |
+| **Porte** | 139/tcp, 445/tcp |
+| **CVE** | Multiple (versione obsoleta) |
+
+## 🔍 Descrizione
+Il servizio Samba permette accesso anonimo completo a share condivisi senza alcuna autenticazione. Sono state identificate multiple share con permessi di READ/WRITE.
+
+## 📋 Evidence dalla Scansione
+- smbclient -L //<<ip target>>/ -N                                              
+Anonymous login successful
+
+        Sharename       Type      Comment
+        ---------       ----      -------
+        print$          Disk      Printer Drivers
+        tmp             Disk      oh noes!
+        opt             Disk      
+        IPC$            IPC       IPC Service (metasploitable server (Samba 3.0.20-Debian))
+        ADMIN$          IPC       IPC Service (metasploitable server (Samba 3.0.20-Debian))
+Reconnecting with SMB1 for workgroup listing.
+Anonymous login successful
+
+        Server               Comment
+        ---------            -------
+
+        Workgroup            Master
+        ---------            -------
+        WORKGROUP            METASPLOITABLE
+
+- smbclient //<<ip target>>/tmp -N                                              
+Anonymous login successful
+Try "help" to get a list of possible commands.
+smb: \> help
+?              allinfo        altname        archive        backup         
+blocksize      cancel         case_sensitive cd             chmod          
+chown          close          del            deltree        dir            
+du             echo           exit           get            getfacl        
+geteas         hardlink       help           history        iosize         
+lcd            link           lock           lowercase      ls             
+l              mask           md             mget           mkdir          
+mkfifo         more           mput           newer          notify         
+open           posix          posix_encrypt  posix_open     posix_mkdir    
+posix_rmdir    posix_unlink   posix_whoami   print          prompt         
+put            pwd            q              queue          quit           
+readlink       rd             recurse        reget          rename         
+reput          rm             rmdir          showacls       setea          
+setmode        scopy          stat           symlink        tar            
+tarmode        timeout        translate      unlock         volume         
+vuid           wdel           logon          listconnect    showconnect    
+tcon           tdis           tid            utimes         logoff         
+..             !              
+smb: \> ls
+  .                                   D        0  Fri Sep 19 05:44:01 2025
+  ..                                 DR        0  Sun May 20 20:36:12 2012
+  4756.jsvc_up                        R        0  Thu Sep 18 15:13:00 2025
+  .ICE-unix                          DH        0  Thu Sep 18 15:11:30 2025
+  .X11-unix                          DH        0  Thu Sep 18 15:12:24 2025
+  .X0-lock                           HR       11  Thu Sep 18 15:12:24 2025
+
+### Share con Accesso Anonimo:
+- `\\<<ip target>>\tmp` - **READ/WRITE**
+- `\\<<ip target>>\IPC$` - **READ/WRITE**
+- `\\<<ip target>>\opt` - Accesso anonimo
+
+## ⚠️ Impatto
+- Accesso non autorizzato a file condivisi
+- Possibile upload di malware o backdoor
+- Download di dati sensibili
+- Violazione confidentiality e integrity
+
+
+🛡️ Rimedio
+Aggiornare Samba all'ultima versione:
+
+sudo apt-get update
+sudo apt-get install samba
+Disabilitare accesso anonimo in /etc/samba/smb.conf:
+
+[global]
+    restrict anonymous = 2
+    map to guest = never
+    security = user
+Proteggere share con autenticazione:
+
+[tmp]
+    path = /tmp
+    read only = no
+    guest ok = no
+    valid users = @smbusers
+Implementare firewall rules:
+
+sudo iptables -A INPUT -p tcp --dport 445 -j DROP
+sudo iptables -A INPUT -p tcp --dport 139 -j DROP
+
+📚 Riferimenti
+Samba Security Recommendations
+CVE Details Samba 3.0.20

@@ -1,0 +1,48 @@
+# 🔧 Metodologia di Test - Standard PTES
+
+## 1. Pre-engagement Interactions
+- Definizione dello scope
+- Regole di ingaggio (ROE)
+- Autorizzazioni legali
+- Definizione obiettivi
+
+## 2. Intelligence Gathering
+### Tecniche Utilizzate:
+- Scansione rete: `nmap -sS -sV -O <<ip target>>
+- Scoperta rete: `netdiscover -i eth0 -r <<ip target>>
+- Enumerazione DNS: `dig @<<ip target>> axfr`
+
+## 3. Threat Modeling
+- Identificazione asset critici
+- Analisi vettori di attacco
+- Valutazione threat actors
+- Prioritizzazione target
+
+## 4. Vulnerability Analysis
+### Strumenti Utilizzati:
+- Scansione vulnerabilità: nmap --script vuln <<ip target>>
+- Ricerca exploit: searchsploit SERVIZIO VERSIONE
+- Assessment web: nikto -h http://<<ip target>>
+
+## 5. Exploitation
+### Tecniche di Sfruttamento:
+- Exploit pubblicati: vsftpd, UnrealIRCd
+- Credential stuffing: password deboli
+- Misconfigurazioni: bindshell, servizi esposti
+
+## 6. Post-Exploitation
+### Information Gathering:
+- Enumerazione sistema: whoami, id, uname -a
+- Lista processi: ps aux
+- Connessioni di rete: netstat -tulpn
+- Esplorazione file system
+
+## 7. Reporting
+- Documentazione findings
+- Valutazione rischio e scoring
+- Proof of concept
+- Raccomandazioni remediation
+
+## 📝 Note Metodologiche
+Testing condotto in ambiente laboratorio isolato.
+Tutte le attività documentate per scopi educativi.

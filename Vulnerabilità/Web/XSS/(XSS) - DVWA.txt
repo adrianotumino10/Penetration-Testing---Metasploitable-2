@@ -1,0 +1,39 @@
+## 🖼️ EVIDENCE COMPLETA
+
+### 1. XSS Alert Pop-up
+![XSS Alert Proof](xss_alert_popup.png # Screenshot 1.png)
+*Pop-up di conferma che dimostra l'esecuzione di JavaScript arbitrario con IP del target <<ip target>>*
+
+### 2. Payload Eseguito
+![XSS Payload Executed](xss_payload_executed.png # Screenshot 2.png)  
+*Payload `<script>alert('XSS')</script>` inserito nel form e correttamente eseguito con output "Hello"*
+
+### 3. Pagina Vulnerabile
+![XSS Reflected Page](xss_reflected_page.png # Screenshot 3.png)
+*Pagina DVWA Vulnerable: Reflected Cross Site Scripting (XSS) dove è stata sfruttata la vulnerabilità*
+
+## 🔍 ANALYSIS DEGLI SCREENSHOT:
+
+### Dallo Screenshot 1:
+- **IP Target**: <<ip target>> (conferma ambiente test)
+- **Alert Message**: "XSS" (payload eseguito correttamente)
+- **Context**: Pop-up browser - prova execution client-side
+
+### Dallo Screenshot 2:
+- **Form Field**: "What's your name?" - input vulnerabile
+- **Payload Visible**: `<script>alert('XSS')</script>` nel form
+- **Output**: "Hello" seguito dal payload reflected
+
+### Dallo Screenshot 3:
+- **Vulnerability Context**: Pagina "Reflected Cross Site Scripting (XSS)"
+- **Security Level**: "low" (DVWA in modalità testing)
+- **User Context**: "admin" - dimostra privilegi elevati compromessi
+
+## 🎯 PROOF OF CONCEPT COMPLETA:
+
+### Step-by-Step Reproduction:
+1. **Accesso** a `http://<<ip target>>/dvwa/vulnerabilities/xss_r/`
+2. **Inserimento** payload: `<script>alert('XSS')</script>`
+3. **Esecuzione**: Click "Submit"
+4. **Risultato**: Alert pop-up con IP target e messaggio "XSS"
+5. **Output**: Pagina mostra "Hello" seguito dal payload

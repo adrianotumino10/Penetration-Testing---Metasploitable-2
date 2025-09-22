@@ -1,0 +1,58 @@
+# VULNERABILITÀ: BIND 9.4.2 OBSOLETO
+
+## 📊 Dettagli Tecnici
+| Attributo | Valore |
+|-----------|---------|
+| **Gravità** | Alta |
+| **Porte** | 53/tcp, 53/udp |
+| **Servizio** | DNS Server |
+| **Versione** | 9.4.2 (2007) - **OBSOLETA** |
+
+## 🔍 Descrizione
+Il server DNS utilizza una versione obsoleta di BIND con multiple vulnerabilità note. Il supporto per questa versione è terminato nel 2010.
+
+## ⚠️ Vulnerabilità Specifiche
+- **CVE-2008-0122**: Buffer overflow vulnerability
+- **CVE-2007-2926**: DNS protocol vulnerability  
+- **CVE-2007-0494**: Cache poisoning vulnerability
+- **CVE-2010-3613**: Multiple security issues
+
+## 💥 Impatto
+- **DNS cache poisoning attacks**
+- **Zone transfer non autorizzati**
+- **Potenziale remote code execution**
+- **DNS amplification attacks**
+- **Denial of Service**
+
+## 🔥 Proof of Concept
+```bash
+# Tentativo zone transfer
+dig @<<IP TARGET>> axfr example.com
+
+# Version detection
+nmap -sV -sC -p 53 <<IP TARGET>>
+
+Rimedio
+Aggiornare BIND a versione supportata:
+
+sudo apt-get update
+sudo apt-get install bind9
+
+Implementare DNSSEC per l'integrità DNS
+
+Configurare firewall per limitare zone transfers:
+
+sudo iptables -A INPUT -p tcp --dport 53 -j DROP
+Monitoring query DNS sospette
+
+Configurazione sicura in /etc/bind/named.conf:
+
+options {
+    allow-transfer { none; };
+    recursion no;
+};
+
+📚 Riferimenti
+ISC BIND Security Advisory
+CVE Details for BIND 9.4.2
+DNS Security Best Practices

@@ -1,0 +1,87 @@
+# REPORT FINALE DI PENETRATION TEST — METASPLOITABLE 2
+
+**Target:** Metasploitable 2 (ambiente laboratorio)  
+**Tester:** Adriano Tumino  
+**Metodo:** PTES Standard (scansione, vulnerability analysis, exploitation, post-exploitation). 
+---
+
+## 1. Executive summary
+Metasploitable 2 presenta multiple vulnerabilità critiche e configurazioni insicure che permettono il completo compromesso del sistema in ambiente di test. Le vulnerabilità più importanti identificate sono: bindshell su porta 1524 (accesso root senza autenticazione), backdoor in vsftpd 2.3.4 (porta 6200), accesso SMB anonimo e servizi obsoleti come BIND. 
+
+### Sintesi rischio
+- Critico: accesso root immediato (bindshell, vsftpd backdoor).  
+- Alto: servizi obsoleti (BIND), accesso anonimo a share SMB.  
+- Web app: SQLi e XSS su DVWA / Mutillidae con esposizione di credenziali di test. 
+
+---
+
+## 2. Scope & metodologia
+Test condotto in laboratorio isolato su Metasploitable 2.  
+Metodologia applicata: reconnaissance (nmap, smbclient, showmount), vulnerability analysis (banner grabbing, CVE mapping), exploitation manuale e con script, post-exploitation (enumeration, credential harvesting). Dettagli e comandi usati sono documentati nella cartella "Scansioni" e in "Metodologia".
+---
+
+## 3. Findings principali (sintesi)
+
+### 3.1 Critiche (immediate)
+**A. Bindshell — porta 1524/tcp**  
+- Descrizione: servizio inetd-based che fornisce shell root senza autenticazione.  
+- Impatto: compromesso completo / root.  
+- PoC (riassunto): `nc -v <<ip target>> 1524` → `whoami` → `root`. 
+
+**B. VSFTPD 2.3.4 backdoor (CVE-2011-2523)**  
+- Descrizione: backdoor conosciuta che apre una shell su porta 6200 quando viene inviato un USER payload specifico.  
+- Impatto: esecuzione remota con privilegi root.  
+- PoC (riassunto): invio `USER nergal:)` + `PASS` via netcat e connessione su 6200 → shell root. (Dettagli nei file exploit). 
+
+---
+
+### 3.2 Alte / importanti
+**A. BIND 9.4.2 (DNS) — versione obsoleta**  
+- CVE note: CVE-2008-0122, CVE-2007-2926, CVE-2007-0494 (tra le altre).  
+- Impatto: poisoning, zone transfer, possibili RCE. PoC: `dig @<<ip target>> axfr`. 
+
+**B. Samba — accesso anonimo ai share**  
+- Descrizione: condivisioni `tmp`, `opt`, `IPC$` accessibili anonimamente con read/write. Potenziale upload/download di file sensibili. Esempi e output scansione "smbclient" e nmap in `Scansioni`. 
+
+---
+
+### 3.3 Web (DVWA / Mutillidae)
+- SQL Injection: estrazione di tabelle e hash password (es. `admin` = MD5 `5f4d...` = "password"). PoC e risultati in "Sql_Injection_Recap.txt".   
+- XSS: reflected XSS dimostrato con alert payload su DVWA. Schermate e PoC in cartella "WEB/XSS". 
+
+---
+
+## 4. Evidenze (dove cercare nel repo)
+- "Scansioni/" → scansione nmap + smb outputs (prova dei servizi).
+- "Vulnerabilita/Critiche/" → dettagli Bindshell e vsftpd (PoC, output netcat).
+- "Vulnerabilita/Alte/" → BIND, SMB con raccomandazioni. 
+- "WEB/" → SQLi e XSS con screenshot e comandi. 
+
+---
+
+## 5. Priorità remediation (azione raccomandata)
+**Immediato (0–24h)**  
+1. Bloccare porta 1524 e 6200 a livello di rete / firewall; disabilitare il servizio bindshell.   
+2. Rimuovere/aggiornare vsftpd (o sostituire). 
+
+**Alta (24–72h)**  
+3. Aggiornare BIND a versione supportata; limitare zone transfer, abilitare DNSSEC se applicabile.  
+4. Restrizione accesso SMB: disabilitare accesso guest, proteggere share con autenticazione. 
+
+**Media / Lunga**  
+5. Rivedere politiche password, implementare patch management e monitoraggio continuo. (Raccomandazioni dettagliate in `Raccomandazioni.txt`). 
+
+---
+
+## 6. Conclusioni
+Test condotto in ambiente didattico ha dimostrato come configurazioni intenzionalmente vulnerabili e software obsoleto possano portare a compromessi completi. 
+Priorità immediata: disabilitare backdoor e servizi non necessari; poi aggiornamento e hardening. 
+
+---
+
+## 7. Allegati & appendici
+- "artella `Scansioni/"(Nmap, smbclient, showmount). 
+- "Vulnerabilita/" (per ogni vulnerabilità: descrizione, PoC, output, remediation). 
+- "WEB/" (prova SQLi e XSS con screenshot). 
+
+*Questo report è a scopo educativo e contiene evidenze raccolte in ambiente autorizzato e isolato.*

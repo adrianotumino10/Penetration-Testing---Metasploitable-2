@@ -1,0 +1,74 @@
+# RACCOMANDAZIONI DI SICUREZZA - METASPLOITABLE 2
+
+## AZIONI IMMEDIATE (CRITICHE)
+
+### 1. Disabilitare Bindshell
+- Rimuovere voce da /etc/inetd.conf
+- Riavviare servizio inetd: sudo killall -HUP inetd
+- Firewall: bloccare porta 1524/tcp
+
+### 2. Sostituire vsftpd
+- Disinstallare vsftpd 2.3.4: sudo apt-get remove vsftpd
+- Installare versione corrente dai repository
+- Alternative: utilizzare SFTP invece FTP
+
+### 3. Rimuovere Backdoor
+- Aggiornare/sostituire UnrealIRCd
+- Rimuovere servizi backdorati
+- Audit completo servizi in esecuzione
+
+## ALTA PRIORITA
+
+### 1. Aggiornamenti Software
+- BIND: sudo apt-get update && sudo apt-get install bind9
+- Samba: aggiornare all'ultima versione
+- OpenSSH: patchare vulnerabilità enumerazione
+
+### 2. Hardening Servizi
+- Disabilitare servizi non necessari: distcc, rpcbind, etc.
+- Firewall: permettere solo porte necessarie
+- Segmentazione rete
+
+### 3. Hardening Configurazione
+- Applicare security baseline a tutti i servizi
+- Rimuovere file/applicazioni predefinite
+- Disabilitare directory listing web server
+
+## MEDIA PRIORITA
+
+### 1. Politiche Password
+- Cambiare tutte le password predefinite
+- Requisiti password forti: minimo 12 caratteri, complessità
+- Utilizzare password manager
+
+### 2. Controlli Accesso
+- Principio minimo privilegio
+- Disabilitare login root via SSH
+- Utilizzare sudo per accessi privilegiati
+
+### 3. Monitoraggio e Logging
+- Abilitare logging completo tutti i servizi
+- Implementare analisi log e monitoring
+- Alert per attività sospette
+
+## LUNGO TERMINE
+
+### 1. Gestione Patch
+- Processo regolare patch management
+- Sottoscrizione security advisory
+- Testing patch prima deployment
+
+### 2. Testing Sicurezza
+- Valutazioni vulnerabilità regolari
+- Penetration test annuali
+- Monitoraggio sicurezza continuo
+
+### 3. Risposta Incidenti
+- Piano risposta incidenti
+- Procedure backup e recovery
+- Training awareness sicurezza
+
+## NOTE EDUCATIVE
+Metasploitable 2 è intenzionalmente vulnerabile. Queste raccomandazioni sono 
+a scopo educativo. In ambiente production, queste misure rappresentano igiene 
+di sicurezza base da implementare con controlli avanzati.
